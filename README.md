@@ -15,7 +15,7 @@ npm install dexpaprika-sdk
 
 ## Important: migration notices
 
-**Breaking change, unreleased**: The API removed `GET /networks/{network}/dexes/{dex}/pools` (now HTTP 410). `pools.listByDex()` keeps its arguments but is backed by the unified search endpoint with a `dex_name` filter, so it returns the cursor-paginated shape `{ results, has_next_page, next_cursor }` instead of `{ pools, page_info }`.
+**Breaking change in 1.9.0**: The API removed `GET /networks/{network}/dexes/{dex}/pools` (now HTTP 410). `pools.listByDex()` keeps its arguments but is backed by the unified search endpoint with a `dex_name` filter, so it returns the cursor-paginated shape `{ results, has_next_page, next_cursor }` instead of `{ pools, page_info }`.
 
 ```javascript
 // Paging past the first page needs an API key (a free key pages without
@@ -294,6 +294,7 @@ const poolDetails = await client.pools.getDetails(
   '0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640'
 );
 
+// Transactions need a Dev or Pro plan; keyless and free keys get 403 plan_required.
 // Transactions from the last hour. `from` and `to` also take Unix seconds,
 // RFC3339 or YYYY-MM-DD; the same shapes work for createdAfter / createdBefore
 // on pools.filter() and tokens.filter().
