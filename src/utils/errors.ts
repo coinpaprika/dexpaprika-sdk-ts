@@ -70,15 +70,34 @@ export class ApiError extends DexPaprikaError {
 
 /**
  * True when `err` is the API's `plan_required` response for paging a search
- * endpoint without a key: `errorCode === 'plan_required'` and `param ===
- * 'cursor'`. Without an API key you get the first page; paging with cursor
- * needs a key (a free key pages without limit). Safe to call with any
- * thrown value, not just an {@link ApiError}.
+ * endpoint without a key: `errorCode === 'plan_required'`, `param === 'cursor'`
+ * and `requiredTier === 'free'`. Without an API key you get the first page;
+ * paging with cursor needs a key (a free key reads 5 pages per search). A free
+ * key past page 5 gets a different tier: see {@link isPageLimitReached}. Safe
+ * to call with any thrown value, not just an {@link ApiError}.
  *
  * @param err - The value caught from a failed request
  * @returns Whether this error means paging needs an API key
  */
 export function isKeyRequiredForPaging(err: unknown): boolean {
+  return isPagingRefusal(err) && err.requiredTier === 'free';
+}
+
+/**
+ * True when `err` is the API's `plan_required` response for paging a search
+ * endpoint further than the key's plan allows: `errorCode === 'plan_required'`,
+ * `param === 'cursor'` and a paid `requiredTier`. A free key reads 5 pages per
+ * search; Dev, Pro and Enterprise read every page. Retrying does not help.
+ * Safe to call with any thrown value, not just an {@link ApiError}.
+ *
+ * @param err - The value caught from a failed request
+ * @returns Whether this error means the plan's page limit was reached
+ */
+export function isPageLimitReached(err: unknown): boolean {
+  return isPagingRefusal(err) && err.requiredTier !== undefined && err.requiredTier !== 'free';
+}
+
+function isPagingRefusal(err: unknown): err is ApiError {
   return err instanceof ApiError && err.errorCode === 'plan_required' && err.param === 'cursor';
 }
 

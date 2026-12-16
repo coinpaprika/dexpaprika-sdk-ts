@@ -71,8 +71,8 @@ async function testMigration() {
     }
     console.log(`PASS: ${wethPools.results.length} pools, all contain WETH`);
 
-    // Cursor paging on a search endpoint needs an API key (a free key pages
-    // without limit); without one, skip this step rather than page keyless.
+    // Cursor paging on a search endpoint needs an API key (a free key reads
+    // 5 pages per search); without one, skip this step rather than page keyless.
     const apiKey = process.env.DEXPAPRIKA_API_KEY;
     if (!apiKey) {
       console.log('  skip  cursor paging (no DEXPAPRIKA_API_KEY set; paging past the first page needs an API key)');

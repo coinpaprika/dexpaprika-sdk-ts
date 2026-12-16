@@ -18,8 +18,8 @@ npm install dexpaprika-sdk
 **Breaking change in 1.9.0**: The API removed `GET /networks/{network}/dexes/{dex}/pools` (now HTTP 410). `pools.listByDex()` keeps its arguments but is backed by the unified search endpoint with a `dex_name` filter, so it returns the cursor-paginated shape `{ results, has_next_page, next_cursor }` instead of `{ pools, page_info }`.
 
 ```javascript
-// Paging past the first page needs an API key (a free key pages without
-// limit): https://console.dexpaprika.com. Dev and Pro keys use
+// Paging past the first page needs an API key (a free key reads 5 pages
+// per search): https://console.dexpaprika.com. Dev and Pro keys use
 // https://api-pro.dexpaprika.com as the base URL instead.
 const client = new DexPaprikaClient('https://api.dexpaprika.com', {}, {
   apiKey: process.env.DEXPAPRIKA_API_KEY
@@ -45,13 +45,17 @@ name (`Curve`); pass the id, which is what `client.networks.getDexes()` returns
 as `dex_id`.
 
 Without an API key you get the first page; paging with cursor needs a key (a
-free key pages without limit, register at https://console.dexpaprika.com).
+free key reads 5 pages per search, register at https://console.dexpaprika.com;
+Dev, Pro and Enterprise read every page). `isKeyRequiredForPaging(error)` and
+`isPageLimitReached(error)` tell the two refusals apart. Change only `cursor`
+between pages: with another filter, sort or limit the API answers 400
+`invalid cursor`.
 
 **Breaking changes in v1.6.0**: The API removed the per-network list/filter REST endpoints (now HTTP 410). `pools.listByNetwork()`, `pools.filter()`, `tokens.getTop()`, and `tokens.filter()` now call the unified search endpoints and return the cursor-paginated shape `{ results, has_next_page, next_cursor }`. Method signatures are unchanged; legacy sort/filter values are mapped internally. See the [CHANGELOG](./CHANGELOG.md) for field-level details.
 
 ```javascript
-// Paging past the first page needs an API key (a free key pages without
-// limit): https://console.dexpaprika.com. Dev and Pro keys use
+// Paging past the first page needs an API key (a free key reads 5 pages
+// per search): https://console.dexpaprika.com. Dev and Pro keys use
 // https://api-pro.dexpaprika.com as the base URL instead.
 const client = new DexPaprikaClient('https://api.dexpaprika.com', {}, {
   apiKey: process.env.DEXPAPRIKA_API_KEY
