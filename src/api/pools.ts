@@ -59,7 +59,7 @@ export class PoolsAPI extends BaseAPI {
    * `orderBy` values (e.g. 'volume_usd') are accepted and mapped to canonical
    * sort fields; pass `cursor` for the next page (the response carries
    * `has_next_page` and `next_cursor`). Without an API key you get the first
-   * page; paging with cursor needs a key (a free key pages without limit).
+   * page; paging with cursor needs a key (a free key reads 5 pages per search).
    *
    * @param networkId - Network identifier (e.g., 'ethereum', 'solana')
    * @param options - Options for sorting, limit and cursor pagination
@@ -97,8 +97,8 @@ export class PoolsAPI extends BaseAPI {
    * Legacy `orderBy` values (e.g. 'volume_usd') are accepted and mapped to
    * canonical sort fields; pass `cursor` for the next page (the response carries
    * `has_next_page` and `next_cursor`). `page` is ignored. Without an API key
-   * you get the first page; paging with cursor needs a key (a free key pages
-   * without limit).
+   * you get the first page; paging with cursor needs a key (a free key reads
+   * 5 pages per search).
    *
    * @param networkId - Network identifier (e.g., 'ethereum', 'solana')
    * @param dexId - DEX identifier (e.g., 'uniswap_v3', 'curve')
@@ -252,7 +252,7 @@ export class PoolsAPI extends BaseAPI {
    * answers 200, so a misspelled bound comes back as a full unfiltered page
    * rather than an error. Compare against an unfiltered call when in doubt.
    * Without an API key you get the first page; paging with cursor needs a
-   * key (a free key pages without limit).
+   * key (a free key reads 5 pages per search).
    *
    * @param networkId - Network identifier (e.g., 'ethereum', 'solana')
    * @param options - Filter criteria and cursor pagination options

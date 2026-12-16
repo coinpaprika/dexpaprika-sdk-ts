@@ -31,5 +31,6 @@ export {
   PoolNotFoundError, 
   ApiError, 
   DeprecatedEndpointError, 
-  isKeyRequiredForPaging 
+  isKeyRequiredForPaging,
+  isPageLimitReached
 } from './utils/errors'; 

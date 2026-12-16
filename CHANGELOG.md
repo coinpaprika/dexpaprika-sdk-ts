@@ -2,6 +2,19 @@
 
 All notable changes to the DexPaprika SDK will be documented in this file.
 
+## [1.15.0] - 2026-12-16
+
+Since 16 December 2026 a free key reads the first 5 pages of a pool or token search, and page 6 answers `403` with `plan_required`, `required_tier` `dev`. Dev, Pro and Enterprise read every page; without a key you get the first page.
+
+### Added
+- `isPageLimitReached(error)`, exported from the package root, is true when a key's plan has no more search pages.
+
+### Fixed
+- `isKeyRequiredForPaging(error)` was also true for a free key past page 5, so an app could ask a user for a key they already had. It is now true only when a key is missing.
+
+### Changed
+- The README and doc comments state the page limit. A cursor now works for one hour and only with the parameters that issued it. Keep the filters, the sort and `limit` the same from page to page, or the API answers `400` `invalid cursor`.
+
 ## [1.14.4] - 2026-11-23
 
 ### Changed

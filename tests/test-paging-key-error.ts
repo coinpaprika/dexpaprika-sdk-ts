@@ -5,7 +5,7 @@
  * Run: npm run test:paging-key-error
  */
 import assert from 'node:assert/strict';
-import { ApiError, isKeyRequiredForPaging } from '../src/utils/errors';
+import { ApiError, isKeyRequiredForPaging, isPageLimitReached } from '../src/utils/errors';
 
 let failures = 0;
 function test(name: string, fn: () => void): void {
@@ -27,15 +27,24 @@ test('plan_required on cursor means paging needs a key', () => {
     param: 'cursor',
   });
   assert.equal(isKeyRequiredForPaging(err), true);
+  assert.equal(isPageLimitReached(err), false);
 });
 
-test('requiredTier does not have to be "free" to match', () => {
-  const err = new ApiError('plan required', 403, {
+// Page 6 on a free key, as the API has answered it since 16 December 2026.
+test('a free key past page 5 reached the page limit, it does not lack a key', () => {
+  const err = new ApiError('Free keys are limited to 5 search pages.', 403, {
     errorCode: 'plan_required',
     requiredTier: 'dev',
     param: 'cursor',
   });
-  assert.equal(isKeyRequiredForPaging(err), true);
+  assert.equal(isKeyRequiredForPaging(err), false);
+  assert.equal(isPageLimitReached(err), true);
+});
+
+test('without a requiredTier neither helper guesses', () => {
+  const err = new ApiError('plan required', 403, { errorCode: 'plan_required', param: 'cursor' });
+  assert.equal(isKeyRequiredForPaging(err), false);
+  assert.equal(isPageLimitReached(err), false);
 });
 
 // ── Near misses: same error family, wrong detail ────────────────────────────
@@ -76,6 +85,8 @@ test('undefined, null and strings are all safe', () => {
   assert.equal(isKeyRequiredForPaging(undefined), false);
   assert.equal(isKeyRequiredForPaging(null), false);
   assert.equal(isKeyRequiredForPaging('plan_required'), false);
+  assert.equal(isPageLimitReached(undefined), false);
+  assert.equal(isPageLimitReached(new Error('plan_required')), false);
 });
 
 if (failures > 0) {
